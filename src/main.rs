@@ -21,6 +21,7 @@ fn find_matching_brackets(instructions: &[u8]) -> Result<HashMap<usize, usize>, 
     if !stack.is_empty() { Err(()) } else { Ok(res) }
 }
 
+#[derive(Debug)]
 struct State {
     instruction_idx: usize,
     instructions: Vec<u8>,
@@ -29,13 +30,28 @@ struct State {
     bracket_map: HashMap<usize, usize>,
 }
 
+impl State {
+    fn new(instructions: &str) -> Result<Self, ()> {
+        let instructions: Vec<u8> = instructions.bytes().collect();
+        let bracket_map = find_matching_brackets(&instructions)?;
+        Ok(State {
+            instruction_idx: 0,
+            instructions,
+            memory: Vec::new(),
+            bracket_map,
+        })
+    }
+}
+
 fn main() {
     let args: Vec<String> = env::args().collect();
     if args.len() != 2 {
         eprintln!("Usage: app <file path>");
     }
     let text = read_to_string(&args[1]).unwrap();
-    println!("{text}");
+
+    let state = State::new(&text).unwrap();
+    println!("{state:?}");
 }
 
 #[cfg(test)]
