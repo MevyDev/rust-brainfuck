@@ -38,7 +38,7 @@ impl State {
         Ok(State {
             instruction_idx: 0,
             instructions,
-            memory: Vec::new(),
+            memory: vec![0; 1],
             memory_idx: 0,
             bracket_map,
         })
@@ -56,6 +56,46 @@ impl State {
         }
         true
     }
+
+    fn execute_next(&mut self) -> bool {
+        if !self.skip_whitespace() {
+            return false;
+        }
+
+        match self.instructions[self.instruction_idx] {
+            b'[' => {
+                if self.memory[self.memory_idx] == 0 {
+                    self.instruction_idx = self.bracket_map[&self.instruction_idx];
+                }
+            }
+            b']' => {
+                if self.memory[self.memory_idx] != 0 {
+                    self.instruction_idx = self.bracket_map[&self.instruction_idx];
+                }
+            }
+            b'+' => self.memory[self.memory_idx] = self.memory[self.memory_idx].wrapping_add(1),
+            b'-' => self.memory[self.memory_idx] = self.memory[self.memory_idx].wrapping_sub(1),
+            b'>' => {
+                self.memory_idx += 1;
+                if self.memory_idx == self.memory.len() {
+                    self.memory.push(0)
+                }
+            }
+            b'<' => {
+                assert_ne!(self.memory_idx, 0);
+                self.memory_idx -= 1;
+            }
+            b'.' => {
+                print!("{}", self.memory[self.memory_idx] as char)
+            }
+            b',' => todo!(),
+            _ => unreachable!(),
+        }
+
+        self.instruction_idx += 1;
+
+        true
+    }
 }
 
 fn main() {
@@ -65,8 +105,8 @@ fn main() {
     }
     let text = read_to_string(&args[1]).unwrap();
 
-    let state = State::new(&text).unwrap();
-    println!("{state:?}");
+    let mut state = State::new(&text).unwrap();
+    while state.execute_next() {}
 }
 
 #[cfg(test)]
