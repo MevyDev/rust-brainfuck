@@ -26,6 +26,7 @@ struct State {
     instruction_idx: usize,
     instructions: Vec<u8>,
     memory: Vec<u8>,
+    memory_idx: usize,
     // bracket at usize matches bracket at usize
     bracket_map: HashMap<usize, usize>,
 }
@@ -38,6 +39,7 @@ impl State {
             instruction_idx: 0,
             instructions,
             memory: Vec::new(),
+            memory_idx: 0,
             bracket_map,
         })
     }
