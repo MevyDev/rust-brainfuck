@@ -43,6 +43,19 @@ impl State {
             bracket_map,
         })
     }
+    // returns true if there's an instruction to execute
+    fn skip_whitespace(&mut self) -> bool {
+        while !matches!(
+            self.instructions[self.instruction_idx],
+            b'[' | b']' | b'+' | b'-' | b'>' | b'<' | b'.' | b','
+        ) {
+            self.instruction_idx += 1;
+            if self.instructions.len() <= self.instruction_idx {
+                return false;
+            }
+        }
+        true
+    }
 }
 
 fn main() {
