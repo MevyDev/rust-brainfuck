@@ -48,6 +48,32 @@ impl Instruction {
     }
 }
 
+fn instruction_optimize(instructions: &[Instruction]) -> Vec<Instruction> {
+    use Instruction::*;
+    if instructions.is_empty() {
+        return Vec::new();
+    }
+    let instructions: Vec<Instruction> = instructions.to_vec();
+
+    let mut res: Vec<Instruction> = Vec::new();
+    res.push(instructions[0]);
+    for ins in instructions[1..].iter() {
+        match (res.last().unwrap(), *ins) {
+            (Add(x), Add(y)) => *res.last_mut().unwrap() = Add(x.wrapping_add(y)),
+            (Shift(x), Shift(y)) => *res.last_mut().unwrap() = Shift(x.wrapping_add(y)),
+            _ => res.push(*ins),
+        }
+    }
+
+    let res: Vec<Instruction> = res
+        .iter()
+        .copied()
+        .filter(|x| !matches!(x, Add(0) | Shift(0)))
+        .collect();
+
+    res
+}
+
 #[derive(Debug)]
 struct State {
     instruction_idx: u32,
@@ -58,12 +84,13 @@ struct State {
 
 impl State {
     fn new(instructions: &str) -> Result<Self, ()> {
-        let mut instructions: Vec<Instruction> = instructions
+        let instructions: Vec<Instruction> = instructions
             .bytes()
             .map(Instruction::from_byte)
             .filter(|x| x.is_some())
             .map(|x| x.unwrap())
             .collect();
+        let mut instructions = instruction_optimize(&instructions);
         find_matching_brackets(&mut instructions)?;
         Ok(State {
             instruction_idx: 0,
